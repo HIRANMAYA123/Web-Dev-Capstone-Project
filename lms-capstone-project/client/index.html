@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnHub - Full-Stack LMS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand" onclick="showView('landing')">LearnHub LMS</div>
+    <nav class="nav-links" id="navLinks"></nav>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="container">
+    <section id="view-landing" class="view">
+      <div class="hero">
+        <h1>Learn Skills. Track Progress. Achieve Goals.</h1>
+        <p>Full-stack Learning Management System with interactive courses, assignments, quizzes and role-based dashboards.</p>
+        <div class="hero-actions">
+          <button class="btn primary" onclick="showView('catalogue')">Browse Courses</button>
+          <button class="btn" onclick="showView('auth')">Login / Register</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>For Students</h3>
+          <p>Enrol in courses, complete structured lessons, submit assignments and attempt self-evaluated quizzes.</p>
+        </div>
+        <div class="card">
+          <h3>For Instructors</h3>
+          <p>Publish courses, organize sections and lessons, post assignments and grade student submissions.</p>
+        </div>
+        <div class="card">
+          <h3>For Admins</h3>
+          <p>Monitor platform analytics, manage user accounts and moderate published courses.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-catalogue" class="view hidden">
+      <div class="section-header">
+        <h2>Course Catalogue</h2>
+        <div class="filter-bar">
+          <input type="text" id="searchInput" placeholder="Search course title...">
+          <input type="text" id="categoryInput" placeholder="Filter by category...">
+          <button class="btn primary" onclick="loadCatalogue()">Search</button>
+        </div>
+      </div>
+      <div id="catalogueGrid" class="grid-3"></div>
+    </section>
+
+    <section id="view-course-detail" class="view hidden">
+      <button class="btn" onclick="showView('catalogue')">Back to Catalogue</button>
+      <div id="courseDetailContent" class="card mt-1"></div>
+    </section>
+
+    <section id="view-auth" class="view hidden">
+      <div class="auth-wrapper">
+        <div class="card">
+          <h2>Login</h2>
+          <form id="loginForm">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+            <label>Password</label>
+            <input type="password" id="loginPassword" required>
+            <button type="submit" class="btn primary full">Login</button>
+          </form>
+          <p class="small-note">Demo Accounts (Password: <b>Pass@123</b>)<br>
+          Admin: admin@lms.com | Instructor: instructor@lms.com | Student: student@lms.com</p>
+          <hr>
+          <h4>Reset Password</h4>
+          <form id="resetForm">
+            <input type="email" id="resetEmail" placeholder="Account email" required>
+            <input type="password" id="resetNewPass" placeholder="New password" required>
+            <button type="submit" class="btn full">Reset Password</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Register</h2>
+          <form id="registerForm">
+            <label>Full Name</label>
+            <input type="text" id="regName" required>
+            <label>Email</label>
+            <input type="email" id="regEmail" required>
+            <label>Password</label>
+            <input type="password" id="regPassword" required>
+            <label>Role</label>
+            <select id="regRole">
+              <option value="Student">Student</option>
+              <option value="Instructor">Instructor</option>
+            </select>
+            <button type="submit" class="btn primary full">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-student" class="view hidden">
+      <h2>Student Dashboard</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>My Enrolled Courses</h3>
+          <div id="studentEnrollments"></div>
+        </div>
+        <div class="card">
+          <h3>My Grades & Quiz Results</h3>
+          <h4>Assignment Submissions</h4>
+          <div id="studentSubmissions"></div>
+          <h4>Quiz Attempts</h4>
+          <div id="studentQuizAttempts"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-player" class="view hidden">
+      <button class="btn" onclick="showView('student')">Back to Dashboard</button>
+      <div class="player-layout mt-1">
+        <div class="card">
+          <h3 id="playerCourseTitle">Course Lessons</h3>
+          <p id="playerProgressText"></p>
+          <div id="playerLessonList"></div>
+        </div>
+        <div class="card">
+          <h3 id="activeLessonTitle">Select a lesson</h3>
+          <div id="activeLessonBody"></div>
+          <div class="mt-1">
+            <button id="markCompleteBtn" class="btn primary hidden" onclick="markCurrentLessonComplete()">Mark Lesson Complete</button>
+          </div>
+          <hr>
+          <h3>Course Assignments</h3>
+          <div id="playerAssignments"></div>
+          <hr>
+          <h3>Course Quizzes</h3>
+          <div id="playerQuizzes"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-instructor" class="view hidden">
+      <h2>Instructor Dashboard</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Create New Course</h3>
+          <form id="createCourseForm">
+            <input type="text" id="cTitle" placeholder="Course Title" required>
+            <input type="text" id="cCategory" placeholder="Category (e.g. Programming)" required>
+            <select id="cLevel">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+            <textarea id="cDesc" placeholder="Course Description" rows="3" required></textarea>
+            <button type="submit" class="btn primary full">Publish Course</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Add Section & Lesson to Course</h3>
+          <form id="addLessonForm">
+            <select id="lessonCourseSelect" required></select>
+            <input type="text" id="secTitle" placeholder="Section Title (e.g. Module 1)" required>
+            <input type="text" id="lesTitle" placeholder="Lesson Title" required>
+            <select id="lesType">
+              <option value="video">Video Link</option>
+              <option value="notes">Notes / Article Link</option>
+              <option value="pdf">PDF Resource Link</option>
+            </select>
+            <input type="text" id="lesUrl" placeholder="Resource URL (YouTube embed or link)" required>
+            <button type="submit" class="btn primary full">Add Lesson</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-1">
+        <div class="card">
+          <h3>Create Assignment</h3>
+          <form id="createAssignmentForm">
+            <select id="assignCourseSelect" required></select>
+            <input type="text" id="assignTitle" placeholder="Assignment Title" required>
+            <textarea id="assignInst" placeholder="Instructions" rows="2" required></textarea>
+            <input type="date" id="assignDue" required>
+            <input type="number" id="assignMarks" placeholder="Max Marks" value="100" required>
+            <button type="submit" class="btn primary full">Post Assignment</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Create Objective Quiz (1 Question Quick Builder)</h3>
+          <form id="createQuizForm">
+            <select id="quizCourseSelect" required></select>
+            <input type="text" id="quizTitle" placeholder="Quiz Title" required>
+            <input type="text" id="qText" placeholder="Question Text" required>
+            <input type="text" id="qOpt0" placeholder="Option 1" required>
+            <input type="text" id="qOpt1" placeholder="Option 2" required>
+            <input type="text" id="qOpt2" placeholder="Option 3" required>
+            <input type="text" id="qOpt3" placeholder="Option 4" required>
+            <select id="qCorrect">
+              <option value="0">Correct: Option 1</option>
+              <option value="1">Correct: Option 2</option>
+              <option value="2">Correct: Option 3</option>
+              <option value="3">Correct: Option 4</option>
+            </select>
+            <button type="submit" class="btn primary full">Create Quiz</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card mt-1">
+        <h3>My Courses & Student Submissions</h3>
+        <div id="instructorCoursesList"></div>
+        <div id="instructorReviewArea" class="mt-1"></div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="view hidden">
+      <h2>Admin Control Panel</h2>
+      <div id="adminStats" class="grid-3"></div>
+      <div class="grid-2 mt-1">
+        <div class="card">
+          <h3>Manage Users</h3>
+          <div id="adminUsersList"></div>
+        </div>
+        <div class="card">
+          <h3>Manage All Courses</h3>
+          <div id="adminCoursesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Profile Settings</h2>
+          <form id="profileForm">
+            <label>Name</label>
+            <input type="text" id="profName" required>
+            <label>Email</label>
+            <input type="email" id="profEmail" disabled>
+            <label>Role</label>
+            <input type="text" id="profRole" disabled>
+            <label>Bio</label>
+            <textarea id="profBio" rows="3"></textarea>
+            <button type="submit" class="btn primary">Save Profile</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Notifications</h2>
+          <div id="notificationList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-notfound" class="view hidden">
+      <div class="card">
+        <h2>404 - Page Not Found</h2>
+        <p>The requested screen does not exist.</p>
+        <button class="btn primary" onclick="showView('landing')">Go Home</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
